@@ -35,23 +35,26 @@ jobs:
       with:
         submodules: ${{ inputs.use-submodules }}
 
+    - name: Install Bun
+      uses: 9506hqwy/actions/common/bun/install-pwsh@main
+
     - name: Restore npm Modules Cache
       uses: actions/cache/restore@v6
       with:
-        key: ${{ runner.os }}-${{ runner.arch }}-npm-${{ hashFiles('**/package-lock.json') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-npm-${{ hashFiles('**/bun.lock') }}
         path: |
           .\node_modules
         restore-keys: |
           ${{ runner.os }}-${{ runner.arch }}-npm-
 
     - name: Install npm Modules
-      run: npm install
+      run: bun install
 
     - name: Save npm Modules Cache
       if: ${{ github.ref_name == 'main' }}
       uses: actions/cache/save@v6
       with:
-        key: ${{ runner.os }}-${{ runner.arch }}-npm-${{ hashFiles('**/package-lock.json') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-npm-${{ hashFiles('**/bun.lock') }}
         path: |
           .\node_modules
 
@@ -68,7 +71,7 @@ jobs:
         working-directory: ${{ github.workspace }}\src-tauri
 
     - name: Create Artifacts
-      run: npm run tauri build -- --debug
+      run: bun run tauri build --debug
 
     - name: Generate Artifact
       uses: 9506hqwy/actions/rust/artifact-pwsh@main

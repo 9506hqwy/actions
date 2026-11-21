@@ -27,12 +27,12 @@ runs:
 
     - name: Install Playwright
       run: |
-        echo "::group::npx playwright install"
+        echo "::group::bunx playwright install"
         # shellcheck source=/dev/fd/xx
         source <(fnm env --shell bash)
-        npm install
-        npx playwright install-deps
-        npx playwright install
+        bun install
+        bunx playwright install-deps
+        bunx playwright install
         echo "::endgroup::"
       shell: bash
       env:

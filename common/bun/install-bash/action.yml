@@ -1,0 +1,13 @@
+name: Install
+description: Install Bun and its dependencies
+runs:
+  using: composite
+  steps:
+    - name: Install Bun
+      run: |
+        export BUN_INSTALL="${HOME}/.local"
+
+        mkdir -p "${BUN_INSTALL}"
+        curl -fsSL https://bun.com/install | bash
+        echo "${BUN_INSTALL}/bin" >> "${GITHUB_PATH}"
+      shell: bash

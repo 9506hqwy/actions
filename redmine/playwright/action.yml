@@ -29,18 +29,18 @@ runs:
 
     - name: Run Playwright
       run: |
-        echo "::group::npx playwright test"
+        echo "::group::bunx playwright test"
         # shellcheck source=/dev/fd/xx
         source <(fnm env --shell bash)
 
-        npx playwright test --reporter list --project initialize
+        bunx playwright test --reporter list --project initialize
 
         # Occurs below at all browser accidentally.
         # https://github.com/microsoft/playwright/issues/27997
         set +e
-        npx playwright test --reporter list --workers 1 --project "chromium test"
-        npx playwright test --reporter list --workers 1 --project "firefox test"
-        npx playwright test --reporter list --workers 1 --project "webkit test"
+        bunx playwright test --reporter list --workers 1 --project "chromium test"
+        bunx playwright test --reporter list --workers 1 --project "firefox test"
+        bunx playwright test --reporter list --workers 1 --project "webkit test"
         set -e
         echo "::endgroup::"
       shell: bash

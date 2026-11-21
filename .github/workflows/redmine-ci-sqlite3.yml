@@ -56,6 +56,9 @@ jobs:
       with:
         submodules: ${{ inputs.use-submodules }}
 
+    - name: Install Bun
+      uses: 9506hqwy/actions/common/bun/install-bash@main
+
     - name: Setup Database Configuration
       uses: 9506hqwy/actions/redmine/setup-db-sqlite3@main
       with:
@@ -101,7 +104,7 @@ jobs:
       if: ${{ inputs.enable-e2e-test }}
       uses: actions/cache/restore@v6
       with:
-        key: ${{ runner.os }}-${{ runner.arch }}-redmine${{ steps.setup.outputs.redmine-version }}-npm-${{ hashFiles('**/package-lock.json') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-redmine${{ steps.setup.outputs.redmine-version }}-npm-${{ hashFiles('**/bun.lock') }}
         path: |
           ./node_modules
         restore-keys: |
@@ -115,7 +118,7 @@ jobs:
       if: ${{ inputs.enable-e2e-test && github.ref_name == 'main' }}
       uses: actions/cache/save@v6
       with:
-        key: ${{ runner.os }}-${{ runner.arch }}-redmine${{ steps.setup.outputs.redmine-version }}-npm-${{ hashFiles('**/package-lock.json') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-redmine${{ steps.setup.outputs.redmine-version }}-npm-${{ hashFiles('**/bun.lock') }}
         path: |
           ./node_modules
 

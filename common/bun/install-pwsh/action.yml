@@ -1,0 +1,13 @@
+name: Install
+description: Install Bun and its dependencies
+runs:
+  using: composite
+  steps:
+    - name: Install Bun
+      run: |
+        $env:BUN_INSTALL = "${env:USERPROFILE}\.local"
+
+        mkdir -p "${env:BUN_INSTALL}"
+        irm bun.sh/install.ps1 | iex
+        echo "${env:BUN_INSTALL}\bin" >> "${env:GITHUB_PATH}"
+      shell: pwsh

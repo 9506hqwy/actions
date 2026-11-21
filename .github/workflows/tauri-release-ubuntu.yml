@@ -49,8 +49,11 @@ jobs:
             libayatana-appindicator3-dev \
             wget
 
+    - name: Install Bun
+      uses: 9506hqwy/actions/common/bun/install-bash@main
+
     - name: Install npm Modules
-      run: npm install
+      run: bun install
 
     - name: Setup
       id: setup
@@ -59,7 +62,7 @@ jobs:
         working-directory: ${{ github.workspace }}/src-tauri
 
     - name: Create Artifacts
-      run: npm run tauri build
+      run: bun run tauri build
 
     - name: Generate Artifact
       uses: 9506hqwy/actions/rust/artifact-bash@main
