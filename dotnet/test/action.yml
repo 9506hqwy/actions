@@ -19,7 +19,18 @@ runs:
         OUTPUT_DIR=$(mktemp -d)
         echo "coverage_path=${OUTPUT_DIR}" >> "${GITHUB_OUTPUT}"
 
-        dotnet test --no-build --verbosity normal --collect:"XPlat Code Coverage" --results-directory "${OUTPUT_DIR}"
+        ENABLE_MTP=0
+        if [[ -f global.json ]]; then
+            if grep -q Microsoft.Testing.Platform global.json; then
+                ENABLE_MTP=1
+            fi
+        fi
+
+        if [[ $ENABLE_MTP -eq 0 ]]; then
+            dotnet test --no-build --verbosity normal --collect:"XPlat Code Coverage" --results-directory "${OUTPUT_DIR}"
+        else
+            dotnet test --no-build --verbosity normal --results-directory "${OUTPUT_DIR}" --results-directory-layout per-module -- --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml
+        fi
         echo "::endgroup::"
       shell: bash
 
@@ -33,7 +44,7 @@ runs:
     - name: Generate Coverage Summary Report
       run: |
         echo "::group::reportgenerator summary"
-        reportgenerator -reports:"${COVERAGE_PATH}/*/coverage.cobertura.xml" -targetdir:"${OUTPUT_PATH}" -reporttypes:"MarkdownSummaryGithub;TextSummary"
+        reportgenerator -reports:"${COVERAGE_PATH}/**/coverage.cobertura.xml" -targetdir:"${OUTPUT_PATH}" -reporttypes:"MarkdownSummaryGithub;TextSummary"
         echo "::endgroup::"
 
         cat "${OUTPUT_PATH}/Summary.txt"
@@ -50,7 +61,7 @@ runs:
         OUTPUT_DIR=$(mktemp -d)
         echo "coverage_path=${OUTPUT_DIR}" >> "${GITHUB_OUTPUT}"
 
-        reportgenerator -reports:"${COVERAGE_PATH}/*/coverage.cobertura.xml" -targetdir:"${OUTPUT_DIR}" -reporttypes:"${REPORT_FORMAT}"
+        reportgenerator -reports:"${COVERAGE_PATH}/**/coverage.cobertura.xml" -targetdir:"${OUTPUT_DIR}" -reporttypes:"${REPORT_FORMAT}"
         echo "::endgroup::"
       shell: bash
       env:
